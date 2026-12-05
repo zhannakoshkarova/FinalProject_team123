@@ -1,0 +1,20 @@
+services:
+  db:
+    image: postgres:16
+    container_name: osbb_db
+    environment:
+      POSTGRES_USER: osbb
+      POSTGRES_PASSWORD: osbb
+      POSTGRES_DB: osbb
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./sql:/sql:ro
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U osbb -d osbb"]
+      interval: 3s
+      retries: 20
+
+volumes:
+  pgdata:

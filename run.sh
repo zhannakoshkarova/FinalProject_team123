@@ -2,6 +2,7 @@
 set -euo pipefail
 
 PSQL="docker compose exec -T db psql -U osbb -d osbb -v ON_ERROR_STOP=1"
+PSQL_DEMO="docker compose exec -T db psql -U osbb -d osbb"
 
 FILES=(
   reset.sql
@@ -21,7 +22,7 @@ for f in "${FILES[@]}"; do
   fi
 done
 
-DEMOS =(
+DEMOS=(
   scenarios.sql
   transaction.sql
   concurrent_users.sql

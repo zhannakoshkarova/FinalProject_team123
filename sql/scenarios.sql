@@ -1,7 +1,9 @@
 
 --Scenario successful payment for the debt
+
+
+--Step 1 Searching for first premissess who did not pay
 DROP TABLE IF EXISTS pick;
---Searching for first premissess who did not pay
 CREATE TEMP TABLE pick AS
 SELECT s.premises_id, s.billing_month, SUM(s.assessed_amount) AS total
 FROM assessment s
@@ -12,7 +14,7 @@ GROUP BY s.premises_id, s.billing_month
 ORDER BY s.billing_month, s.premises_id
 LIMIT 1;
 
---paying the debt
+--Step 2 paying the debt
 WITH new_pay AS (
   INSERT INTO payment (premises_id, payer_id, payment_date, amount,
                        payment_channel, external_reference, recorded_by)
@@ -33,7 +35,7 @@ JOIN assessment s ON s.premises_id = np.premises_id
 
 
 
--- checking if the debt is paid
+--Step 3 checking if the debt is paid
 SELECT r.rule_code,
        s.assessed_amount AS due,
        COALESCE(SUM(a.allocated_amount), 0) AS paid
@@ -47,7 +49,7 @@ ORDER BY r.rule_code;
 
 --Alternative scenario paying for the debt that is already paid(in this case debt from the successful scenario)
 
---shows that the payment is done
+--Step 4 shows that the payment is done(should be ran after successful scenario)
 SELECT payment_id, premises_id, amount, payment_channel, external_reference
 FROM payment WHERE external_reference = 'DEMO-0001'
 
@@ -58,7 +60,7 @@ VALUES (5, 5, DATE '2022-01-11', 1160.00,
         'bank_transfer', 'DEMO-0001', 'demo_user');
 
 
---Alternative scenario trying to pay a debt without payer
+--Step 5 Alternative scenario trying to pay a debt without payer(can be run on its own)
 INSERT INTO payment (premises_id, payer_id, payer_name_raw, payment_date, amount,
                      payment_channel, external_reference, recorded_by)
 VALUES (5, NULL, NULL, DATE '2022-01-11', 100.00,

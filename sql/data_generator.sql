@@ -1,8 +1,8 @@
 
 CREATE TEMP TABLE gen_params AS
-SELECT 200               AS n_premises,
-       12                AS n_months,
-       DATE '2025-01-01' AS start_month;
+SELECT 300              AS n_premises,
+       60                AS n_months,
+       DATE '2020-01-01' AS start_month;
 
 SELECT setseed(0.42);
 
@@ -10,7 +10,11 @@ TRUNCATE payment_allocation, payment_correction, payment, assessment,
          contribution_rule, premises_responsibility, payer, premises
 RESTART IDENTITY CASCADE;
 
---INSERT INTO contribution_rule() зробити ручками
+--contribution_rule
+INSERT INTO contribution_rule (rule_code, purpose, fixed_amount, effective_from, effective_to) VALUES
+  ('MAINT',  'Building maintenance', 500.00, DATE '2020-01-01', NULL),
+  ('REPAIR', 'Repair works',         300.00, DATE '2020-01-01', NULL);
+
 --Premises
 INSERT INTO premises (apartment_number)
 SELECT g::text
@@ -30,11 +34,11 @@ FROM gen_params, generate_series(1, n_premises * 3 / 2) AS g;
 INSERT INTO premises_responsibility (premises_id, payer_id, role, valid_from, valid_to)
 SELECT g, g,
        CASE WHEN g % 10 = 0 THEN 'tenant' ELSE 'owner' END,
-       DATE '2022-01-01', NULL
+       DATE '2019-01-01', NULL
 FROM gen_params, generate_series(1, n_premises) AS g;
 
 INSERT INTO premises_responsibility (premises_id, payer_id, role, valid_from, valid_to)
-SELECT g, n_premises + g / 2, 'owner', DATE '2018-01-01', DATE '2022-01-01'
+SELECT g, n_premises + g / 2, 'owner', DATE '2015-01-01', DATE '2019-01-01'
 FROM gen_params, generate_series(2, n_premises, 2) AS g;
 
 -- assessment

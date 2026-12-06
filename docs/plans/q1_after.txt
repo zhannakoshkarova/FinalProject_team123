@@ -1,0 +1,36 @@
+                                                                                          QUERY PLAN                                                                                          
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=13054.45..13054.70 rows=100 width=43) (actual time=161.698..161.717 rows=300 loops=1)
+   Sort Key: (sum(((a.assessed_amount - COALESCE(sum(pa.allocated_amount) FILTER (WHERE (pa.status = 'active'::text)), '0'::numeric))))) DESC, p.apartment_number
+   Sort Method: quicksort  Memory: 39kB
+   Buffers: shared hit=77712
+   ->  HashAggregate  (cost=13046.63..13051.13 rows=100 width=43) (actual time=161.315..161.390 rows=300 loops=1)
+         Group Key: p.apartment_number
+         Filter: (sum(((a.assessed_amount - COALESCE(sum(pa.allocated_amount) FILTER (WHERE (pa.status = 'active'::text)), '0'::numeric)))) > '0'::numeric)
+         Batches: 1  Memory Usage: 157kB
+         Buffers: shared hit=77706
+         ->  Hash Join  (cost=9.84..12146.63 rows=90000 width=35) (actual time=0.155..141.545 rows=90000 loops=1)
+               Hash Cond: (a.premises_id = p.premises_id)
+               Buffers: shared hit=77706
+               ->  GroupAggregate  (cost=1.09..10998.29 rows=90000 width=40) (actual time=0.057..126.046 rows=90000 loops=1)
+                     Group Key: a.assessment_id
+                     Buffers: shared hit=77704
+                     ->  Merge Left Join  (cost=1.09..8973.29 rows=90000 width=25) (actual time=0.044..76.720 rows=90000 loops=1)
+                           Merge Cond: (a.assessment_id = pa.assessment_id)
+                           Buffers: shared hit=77704
+                           ->  Index Scan using assessment_pkey on assessment a  (cost=0.29..3144.29 rows=90000 width=13) (actual time=0.012..16.539 rows=90000 loops=1)
+                                 Filter: (billing_month <= '2026-12-01'::date)
+                                 Buffers: shared hit=821
+                           ->  Index Scan using idx_alloc_assessment_active on payment_allocation pa  (cost=0.29..4646.17 rows=76667 width=16) (actual time=0.029..33.388 rows=76672 loops=1)
+                                 Buffers: shared hit=76883
+               ->  Hash  (cost=5.00..5.00 rows=300 width=7) (actual time=0.083..0.083 rows=300 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 20kB
+                     Buffers: shared hit=2
+                     ->  Seq Scan on premises p  (cost=0.00..5.00 rows=300 width=7) (actual time=0.009..0.041 rows=300 loops=1)
+                           Buffers: shared hit=2
+ Planning:
+   Buffers: shared hit=287
+ Planning Time: 1.123 ms
+ Execution Time: 161.851 ms
+(32 rows)
+

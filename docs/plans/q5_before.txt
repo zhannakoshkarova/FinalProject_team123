@@ -1,0 +1,34 @@
+                                                                   QUERY PLAN                                                                   
+------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=11508.16..11508.31 rows=60 width=100) (actual time=147.813..147.826 rows=12 loops=1)
+   Sort Key: a.billing_month
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=1239, temp read=202 written=367
+   ->  HashAggregate  (cost=11505.03..11506.38 rows=60 width=100) (actual time=147.753..147.770 rows=12 loops=1)
+         Group Key: a.billing_month
+         Batches: 1  Memory Usage: 32kB
+         Buffers: shared hit=1236, temp read=202 written=367
+         ->  Hash Right Join  (cost=8695.31..11370.21 rows=17976 width=41) (actual time=81.774..143.895 rows=18000 loops=1)
+               Hash Cond: (payment_allocation.assessment_id = a.assessment_id)
+               Buffers: shared hit=1236, temp read=202 written=367
+               ->  HashAggregate  (cost=6546.61..8253.61 rows=76665 width=36) (actual time=67.277..115.851 rows=76672 loops=1)
+                     Group Key: payment_allocation.assessment_id
+                     Planned Partitions: 4  Batches: 5  Memory Usage: 8241kB  Disk Usage: 1744kB
+                     Buffers: shared hit=662, temp read=202 written=367
+                     ->  Seq Scan on payment_allocation  (cost=0.00..1635.26 rows=76665 width=9) (actual time=0.105..13.527 rows=76672 loops=1)
+                           Filter: (status = 'active'::text)
+                           Rows Removed by Filter: 1189
+                           Buffers: shared hit=662
+               ->  Hash  (cost=1924.00..1924.00 rows=17976 width=13) (actual time=14.149..14.150 rows=18000 loops=1)
+                     Buckets: 32768  Batches: 1  Memory Usage: 1100kB
+                     Buffers: shared hit=574
+                     ->  Seq Scan on assessment a  (cost=0.00..1924.00 rows=17976 width=13) (actual time=5.882..9.459 rows=18000 loops=1)
+                           Filter: ((billing_month >= '2026-01-01'::date) AND (billing_month <= '2026-12-01'::date))
+                           Rows Removed by Filter: 72000
+                           Buffers: shared hit=574
+ Planning:
+   Buffers: shared hit=181
+ Planning Time: 1.240 ms
+ Execution Time: 149.311 ms
+(30 rows)
+

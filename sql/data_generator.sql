@@ -2,7 +2,7 @@
 CREATE TEMP TABLE gen_params AS
 SELECT 300              AS n_premises,
        60                AS n_months,
-       DATE '2020-01-01' AS start_month;
+       DATE '2022-01-01' AS start_month;
 
 SELECT setseed(0.42);
 
@@ -12,8 +12,11 @@ RESTART IDENTITY CASCADE;
 
 --contribution_rule
 INSERT INTO contribution_rule (rule_code, purpose, fixed_amount, effective_from, effective_to) VALUES
-  ('MAINT',  'Building maintenance', 500.00, DATE '2020-01-01', NULL),
-  ('REPAIR', 'Repair works',         300.00, DATE '2020-01-01', NULL);
+('MAINT',   'Building maintenance',      500.00, DATE '2022-01-01', NULL),
+('REPAIR',  'Repair works',              300.00, DATE '2022-01-01', NULL),
+('ELEV',    'Elevator service',           90.00, DATE '2022-01-01', NULL),
+('SECURITY','Building security',         120.00, DATE '2022-01-01', NULL),
+('RESERVE', 'Reserve fund',              150.00, DATE '2022-01-01', NULL);
 
 --Premises
 INSERT INTO premises (apartment_number)

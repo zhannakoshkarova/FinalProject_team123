@@ -1,0 +1,31 @@
+                                                                              QUERY PLAN                                                                              
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=441.72..452.65 rows=4371 width=35) (actual time=8.706..8.947 rows=4500 loops=1)
+   Sort Key: a.billing_month, p.apartment_number, r.rule_code
+   Sort Method: quicksort  Memory: 471kB
+   Buffers: shared hit=44
+   ->  Hash Join  (cost=10.16..177.41 rows=4371 width=35) (actual time=0.272..2.582 rows=4500 loops=1)
+         Hash Cond: (a.rule_id = r.rule_id)
+         Buffers: shared hit=38
+         ->  Hash Join  (cost=9.04..155.10 rows=4371 width=16) (actual time=0.206..1.791 rows=4500 loops=1)
+               Hash Cond: (a.premises_id = p.premises_id)
+               Buffers: shared hit=37
+               ->  Index Scan using idx_assessment_billing_month on assessment a  (cost=0.29..134.71 rows=4371 width=17) (actual time=0.075..0.815 rows=4500 loops=1)
+                     Index Cond: ((billing_month >= '2026-01-01'::date) AND (billing_month <= '2026-03-01'::date))
+                     Buffers: shared hit=35
+               ->  Hash  (cost=5.00..5.00 rows=300 width=7) (actual time=0.091..0.095 rows=300 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 20kB
+                     Buffers: shared hit=2
+                     ->  Seq Scan on premises p  (cost=0.00..5.00 rows=300 width=7) (actual time=0.005..0.032 rows=300 loops=1)
+                           Buffers: shared hit=2
+         ->  Hash  (cost=1.05..1.05 rows=5 width=27) (actual time=0.023..0.026 rows=5 loops=1)
+               Buckets: 1024  Batches: 1  Memory Usage: 9kB
+               Buffers: shared hit=1
+               ->  Seq Scan on contribution_rule r  (cost=0.00..1.05 rows=5 width=27) (actual time=0.010..0.011 rows=5 loops=1)
+                     Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=332
+ Planning Time: 1.595 ms
+ Execution Time: 9.380 ms
+(27 rows)
+

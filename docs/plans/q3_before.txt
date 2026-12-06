@@ -1,0 +1,50 @@
+                                                                                               QUERY PLAN                                                                                               
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=2480.04..2480.79 rows=300 width=93) (actual time=21.332..21.350 rows=300 loops=1)
+   Sort Key: a.billing_month, r.purpose
+   Sort Method: quicksort  Memory: 44kB
+   Buffers: shared hit=978
+   ->  GroupAggregate  (cost=2459.45..2467.70 rows=300 width=93) (actual time=20.990..21.181 rows=300 loops=1)
+         Group Key: r.purpose, a.assessment_id
+         Buffers: shared hit=972
+         ->  Sort  (cost=2459.45..2460.20 rows=300 width=41) (actual time=20.969..20.987 rows=300 loops=1)
+               Sort Key: r.purpose, a.assessment_id
+               Sort Method: quicksort  Memory: 46kB
+               Buffers: shared hit=972
+               ->  Hash Join  (cost=520.35..2447.11 rows=300 width=41) (actual time=3.214..20.752 rows=300 loops=1)
+                     Hash Cond: (a.rule_id = r.rule_id)
+                     Buffers: shared hit=969
+                     ->  Hash Right Join  (cost=519.23..2444.54 rows=300 width=29) (actual time=3.197..20.685 rows=300 loops=1)
+                           Hash Cond: (pa.assessment_id = a.assessment_id)
+                           Buffers: shared hit=968
+                           ->  Seq Scan on payment_allocation pa  (cost=0.00..1635.26 rows=76662 width=16) (actual time=0.008..12.299 rows=76672 loops=1)
+                                 Filter: (status = 'active'::text)
+                                 Rows Removed by Filter: 1189
+                                 Buffers: shared hit=662
+                           ->  Hash  (cost=515.48..515.48 rows=300 width=17) (actual time=2.368..2.370 rows=300 loops=1)
+                                 Buckets: 1024  Batches: 1  Memory Usage: 24kB
+                                 Buffers: shared hit=306
+                                 ->  Nested Loop  (cost=10.74..515.48 rows=300 width=17) (actual time=0.110..2.167 rows=300 loops=1)
+                                       Buffers: shared hit=306
+                                       ->  Seq Scan on premises p  (cost=0.00..5.75 rows=1 width=4) (actual time=0.006..0.022 rows=1 loops=1)
+                                             Filter: (apartment_number = '14'::text)
+                                             Rows Removed by Filter: 299
+                                             Buffers: shared hit=2
+                                       ->  Bitmap Heap Scan on assessment a  (cost=10.74..506.73 rows=300 width=21) (actual time=0.101..2.038 rows=300 loops=1)
+                                             Recheck Cond: (p.premises_id = premises_id)
+                                             Heap Blocks: exact=300
+                                             Buffers: shared hit=304
+                                             ->  Bitmap Index Scan on assessment_premises_id_billing_month_rule_id_key  (cost=0.00..10.67 rows=300 width=0) (actual time=0.060..0.060 rows=300 loops=1)
+                                                   Index Cond: (premises_id = p.premises_id)
+                                                   Buffers: shared hit=4
+                     ->  Hash  (cost=1.05..1.05 rows=5 width=20) (actual time=0.008..0.009 rows=5 loops=1)
+                           Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                           Buffers: shared hit=1
+                           ->  Seq Scan on contribution_rule r  (cost=0.00..1.05 rows=5 width=20) (actual time=0.003..0.004 rows=5 loops=1)
+                                 Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=306
+ Planning Time: 1.363 ms
+ Execution Time: 21.470 ms
+(46 rows)
+

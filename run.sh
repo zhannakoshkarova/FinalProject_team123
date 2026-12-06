@@ -22,7 +22,7 @@ for f in "${FILES[@]}"; do
 done
 
 DEMOS =(
-  scenarious.sql
+  scenarios.sql
   transaction.sql
   concurrent_users.sql
 )

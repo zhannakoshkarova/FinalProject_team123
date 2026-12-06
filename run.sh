@@ -21,4 +21,15 @@ for f in "${FILES[@]}"; do
   fi
 done
 
+DEMOS =(
+  scenarious.sql
+  transaction.sql
+  concurrent_users.sql
+)
+
+for f in "${DEMOS[@]}"; do
+  echo ">>> sql/$f (expected errors are part of the demo)"
+  $PSQL_DEMO -f "/sql/$f" || true
+done
+
 echo "Done -_-"

@@ -15,6 +15,7 @@ run.sh breakdown:
 4. queries.sql: runs 5 business queries
 5. indexes.sql: creates the kept indexes
 6. inspect.sql: row counts, checksums and index sizes
+7. DEMOS part for scenarios.sql, transaction.sql, concurrent_users.sql
 
 How Index Experiments were done:
 1. Built database with ./run.sh

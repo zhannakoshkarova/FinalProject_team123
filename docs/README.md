@@ -3,7 +3,7 @@ Practical group: 1
 Database version: PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
 
 
-Setup Guide (run from root repo:
+Setup Guide (run from root repo):
 1. docker compose up -d
 2. chmod +x run.sh
 3. ./run.sh (executes all .sql files listed below in order)

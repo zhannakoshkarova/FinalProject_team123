@@ -10,13 +10,14 @@ JOIN (
              - COALESCE(sum(pa.allocated_amount) FILTER (WHERE pa.status = 'active'), 0)
              AS outstanding
     FROM assessment a
-    LEFT JOIN payment_allocation pa ON pa.assessment_id = a.assessment_id
+    LEFT JOIN payment_allocation pa
+        ON pa.assessment_id = a.assessment_id AND pa.status = 'active'
     WHERE a.billing_month <= DATE '2026-12-01'
     GROUP BY a.assessment_id
 ) s ON s.premises_id = p.premises_id
 GROUP BY p.apartment_number
 HAVING sum(s.outstanding) > 0
-ORDER BY total_debt DESC;
+ORDER BY total_debt DESC, p.apartment_number;
 
 --Q2 all assessments for a period of time
 --row = one assessment: apartment, month, purpose, amount
@@ -25,7 +26,7 @@ FROM assessment a
 JOIN premises p          ON p.premises_id = a.premises_id
 JOIN contribution_rule r ON r.rule_id = a.rule_id
 WHERE a.billing_month BETWEEN DATE '2026-01-01' AND DATE '2026-03-01'
-ORDER BY a.billing_month, p.apartment_number;
+ORDER BY a.billing_month, p.apartment_number, r.rule_code;
 
 --Q3 statement for one apartment
 --row = one assessment of that apartment: assessed, allocated, outstanding
@@ -36,7 +37,8 @@ SELECT a.billing_month, r.purpose, a.assessed_amount,
 FROM premises p
 JOIN assessment a        ON a.premises_id = p.premises_id
 JOIN contribution_rule r ON r.rule_id = a.rule_id
-LEFT JOIN payment_allocation pa ON pa.assessment_id = a.assessment_id
+LEFT JOIN payment_allocation pa
+  ON pa.assessment_id = a.assessment_id AND pa.status = 'active'
 WHERE p.apartment_number = '14'
 GROUP BY a.assessment_id, a.billing_month, r.purpose, a.assessed_amount
 ORDER BY a.billing_month, r.purpose;

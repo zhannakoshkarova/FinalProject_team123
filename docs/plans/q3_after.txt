@@ -1,0 +1,44 @@
+                                                                                         QUERY PLAN                                                                                         
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=650.76..651.51 rows=300 width=93) (actual time=6.296..6.318 rows=300 loops=1)
+   Sort Key: a.billing_month, r.purpose
+   Sort Method: quicksort  Memory: 44kB
+   Buffers: shared hit=1193
+   ->  HashAggregate  (cost=633.92..638.42 rows=300 width=93) (actual time=6.027..6.118 rows=300 loops=1)
+         Group Key: r.purpose, a.assessment_id
+         Batches: 1  Memory Usage: 157kB
+         Buffers: shared hit=1187
+         ->  Nested Loop  (cost=11.18..630.92 rows=300 width=41) (actual time=0.183..5.762 rows=300 loops=1)
+               Buffers: shared hit=1187
+               ->  Nested Loop Left Join  (cost=11.04..623.14 rows=300 width=29) (actual time=0.173..5.592 rows=300 loops=1)
+                     Buffers: shared hit=1177
+                     ->  Nested Loop  (cost=10.74..515.48 rows=300 width=17) (actual time=0.135..2.720 rows=300 loops=1)
+                           Buffers: shared hit=306
+                           ->  Seq Scan on premises p  (cost=0.00..5.75 rows=1 width=4) (actual time=0.007..0.036 rows=1 loops=1)
+                                 Filter: (apartment_number = '14'::text)
+                                 Rows Removed by Filter: 299
+                                 Buffers: shared hit=2
+                           ->  Bitmap Heap Scan on assessment a  (cost=10.74..506.73 rows=300 width=21) (actual time=0.125..2.628 rows=300 loops=1)
+                                 Recheck Cond: (p.premises_id = premises_id)
+                                 Heap Blocks: exact=300
+                                 Buffers: shared hit=304
+                                 ->  Bitmap Index Scan on assessment_premises_id_billing_month_rule_id_key  (cost=0.00..10.67 rows=300 width=0) (actual time=0.081..0.081 rows=300 loops=1)
+                                       Index Cond: (premises_id = p.premises_id)
+                                       Buffers: shared hit=4
+                     ->  Index Scan using idx_alloc_assessment_active on payment_allocation pa  (cost=0.29..0.35 rows=1 width=16) (actual time=0.009..0.009 rows=1 loops=300)
+                           Index Cond: (assessment_id = a.assessment_id)
+                           Buffers: shared hit=871
+               ->  Memoize  (cost=0.14..0.16 rows=1 width=20) (actual time=0.000..0.000 rows=1 loops=300)
+                     Cache Key: a.rule_id
+                     Cache Mode: logical
+                     Hits: 295  Misses: 5  Evictions: 0  Overflows: 0  Memory Usage: 1kB
+                     Buffers: shared hit=10
+                     ->  Index Scan using contribution_rule_pkey on contribution_rule r  (cost=0.13..0.15 rows=1 width=20) (actual time=0.002..0.002 rows=1 loops=5)
+                           Index Cond: (rule_id = a.rule_id)
+                           Buffers: shared hit=10
+ Planning:
+   Buffers: shared hit=331
+ Planning Time: 1.855 ms
+ Execution Time: 6.520 ms
+(40 rows)
+

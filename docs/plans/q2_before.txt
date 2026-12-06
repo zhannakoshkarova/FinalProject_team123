@@ -1,0 +1,32 @@
+                                                            QUERY PLAN                                                            
+----------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=2242.98..2254.31 rows=4530 width=35) (actual time=15.508..15.747 rows=4500 loops=1)
+   Sort Key: a.billing_month, p.apartment_number, r.rule_code
+   Sort Method: quicksort  Memory: 471kB
+   Buffers: shared hit=583
+   ->  Hash Join  (cost=9.86..1967.89 rows=4530 width=35) (actual time=6.706..10.098 rows=4500 loops=1)
+         Hash Cond: (a.rule_id = r.rule_id)
+         Buffers: shared hit=577
+         ->  Hash Join  (cost=8.75..1944.81 rows=4530 width=16) (actual time=6.669..9.346 rows=4500 loops=1)
+               Hash Cond: (a.premises_id = p.premises_id)
+               Buffers: shared hit=576
+               ->  Seq Scan on assessment a  (cost=0.00..1924.00 rows=4530 width=17) (actual time=6.505..8.437 rows=4500 loops=1)
+                     Filter: ((billing_month >= '2026-01-01'::date) AND (billing_month <= '2026-03-01'::date))
+                     Rows Removed by Filter: 85500
+                     Buffers: shared hit=574
+               ->  Hash  (cost=5.00..5.00 rows=300 width=7) (actual time=0.114..0.115 rows=300 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 20kB
+                     Buffers: shared hit=2
+                     ->  Seq Scan on premises p  (cost=0.00..5.00 rows=300 width=7) (actual time=0.019..0.057 rows=300 loops=1)
+                           Buffers: shared hit=2
+         ->  Hash  (cost=1.05..1.05 rows=5 width=27) (actual time=0.023..0.023 rows=5 loops=1)
+               Buckets: 1024  Batches: 1  Memory Usage: 9kB
+               Buffers: shared hit=1
+               ->  Seq Scan on contribution_rule r  (cost=0.00..1.05 rows=5 width=27) (actual time=0.005..0.006 rows=5 loops=1)
+                     Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=319
+ Planning Time: 1.404 ms
+ Execution Time: 16.081 ms
+(28 rows)
+

@@ -1,0 +1,30 @@
+                                                                                     QUERY PLAN                                                                                     
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=7865.85..7866.00 rows=60 width=100) (actual time=105.213..105.222 rows=12 loops=1)
+   Sort Key: a.billing_month
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=76791 read=228
+   ->  HashAggregate  (cost=7862.73..7864.08 rows=60 width=100) (actual time=105.172..105.185 rows=12 loops=1)
+         Group Key: a.billing_month
+         Batches: 1  Memory Usage: 32kB
+         Buffers: shared hit=76788 read=228
+         ->  Hash Right Join  (cost=774.93..7727.19 rows=18072 width=41) (actual time=84.467..101.770 rows=18000 loops=1)
+               Hash Cond: (payment_allocation.assessment_id = a.assessment_id)
+               Buffers: shared hit=76788 read=228
+               ->  GroupAggregate  (cost=0.29..5985.51 rows=76597 width=36) (actual time=0.209..82.414 rows=76672 loops=1)
+                     Group Key: payment_allocation.assessment_id
+                     Buffers: shared hit=76672 read=211
+                     ->  Index Scan using idx_alloc_assessment_active on payment_allocation  (cost=0.29..4645.06 rows=76597 width=9) (actual time=0.127..52.260 rows=76672 loops=1)
+                           Buffers: shared hit=76672 read=211
+               ->  Hash  (cost=548.73..548.73 rows=18072 width=13) (actual time=7.421..7.422 rows=18000 loops=1)
+                     Buckets: 32768  Batches: 1  Memory Usage: 1100kB
+                     Buffers: shared hit=116 read=17
+                     ->  Index Scan using idx_assessment_billing_month on assessment a  (cost=0.29..548.73 rows=18072 width=13) (actual time=0.116..3.911 rows=18000 loops=1)
+                           Index Cond: ((billing_month >= '2026-01-01'::date) AND (billing_month <= '2026-12-01'::date))
+                           Buffers: shared hit=116 read=17
+ Planning:
+   Buffers: shared hit=206
+ Planning Time: 1.428 ms
+ Execution Time: 105.561 ms
+(26 rows)
+

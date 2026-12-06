@@ -1,6 +1,6 @@
---successful transaction
+--starting point is finding payments
 
---trying to find the first three payements 
+--Step 0 trying to find the first three payements 
 SELECT p.payment_id, p.premises_id, p.amount,
        (SELECT COUNT(*) FROM payment_allocation a
         WHERE a.payment_id = p.payment_id AND a.status = 'active') AS active_allocs
@@ -20,8 +20,10 @@ FROM payment p
 WHERE p.payment_id IN (2, 3)
 ORDER BY p.payment_id;
 
+--successful transaction
 
---strarting the transaction
+
+--Step 1 strarting the transaction
 
 BEGIN;
 
@@ -47,7 +49,7 @@ COMMIT;
 
 
 
---failed transaction 
+--Step 2 failed transaction 
 
 
 --starting failing trasaction and using data finds from successful one

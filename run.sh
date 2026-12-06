@@ -9,6 +9,7 @@ FILES=(
   data_generator.sql
   queries.sql
   indexes.sql
+  inspect.sql
 )
 
 for f in "${FILES[@]}"; do
